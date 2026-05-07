@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversation Practice | LinguaVerse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .conversation-container {
+      padding-top: 80px;
+      min-height: 100vh;
+      background: #f8fafc;
+    }
+
+    .call-interface {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 2rem;
+      padding: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .main-video {
+      background: #1e293b;
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 16/9;
+    }
+
+    .video-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .video-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 2rem;
+      background: linear-gradient(transparent, rgba(0,0,0,0.8));
+      color: white;
+    }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+
+    .control-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .control-btn:hover {
+      background: rgba(255,255,255,0.3);
+      transform: scale(1.1);
+    }
+
+    .control-btn.end-call {
+      background: #ef4444;
+    }
+
+    .control-btn.end-call:hover {
+      background: #dc2626;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .chat-container {
+      background: white;
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 1rem;
+    }
+
+    .message {
+      margin-bottom: 1rem;
+      padding: 0.75rem;
+      border-radius: 12px;
+      max-width: 80%;
+    }
+
+    .message.ai {
+      background: #f1f5f9;
+      margin-right: auto;
+    }
+
+    .message.user {
+      background: var(--primary);
+      color: white;
+      margin-left: auto;
+    }
+
+    .chat-input {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .chat-input input {
+      flex: 1;
+      padding: 0.75rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .chat-input button {
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .chat-input button:hover {
+      background: var(--primary-dark);
+    }
+
+    .stats-card {
+      background: white;
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .stat-item:last-child {
+      border-bottom: none;
+    }
+
+    .stat-label {
+      color: var(--gray);
+    }
+
+    .stat-value {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .progress-ring {
+      width: 100px;
+      height: 100px;
+      margin: 1rem auto;
+    }
+
+    .topic-selector {
+      background: white;
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .topic-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .topic-item {
+      padding: 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .topic-item:hover {
+      background: #f1f5f9;
+    }
+
+    .topic-item.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .feedback-container {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: white;
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      display: flex;
+      gap: 0.5rem;
+      z-index: 1000;
+    }
+
+    .feedback-btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .feedback-btn.positive {
+      background: #10b981;
+      color: white;
+    }
+
+    .feedback-btn.negative {
+      background: #ef4444;
+      color: white;
+    }
+
+    .feedback-btn:hover {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-content">
+      <a href="index.html" class="logo">
+        AI ACCENT
+      </a>
+      <div class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="practice.html">Practice</a>
+        <a href="#community">Community</a>
+        <a href="#settings">Settings</a>
+      </div>
+      <div class="auth-buttons">
+        <a href="login.html" class="btn btn-secondary">Sign Out</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="conversation-container">
+    <div class="call-interface">
+      <div class="main-video">
+        <div class="video-container">
+          <video id="localVideo" autoplay muted playsinline></video>
+          <div class="video-overlay">
+            <h3>AI Partner: Sarah</h3>
+            <p>Topic: Business Meeting</p>
+            <div class="controls">
+              <button class="control-btn" title="Mute">
+                <i class="fas fa-microphone"></i>
+              </button>
+              <button class="control-btn" title="Turn off camera">
+                <i class="fas fa-video"></i>
+              </button>
+              <button class="control-btn" title="Share screen">
+                <i class="fas fa-desktop"></i>
+              </button>
+              <button class="control-btn end-call" title="End call">
+                <i class="fas fa-phone-slash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar">
+        <div class="chat-container">
+          <h3>Conversation</h3>
+          <div class="chat-messages">
+            <div class="message ai">
+              Hello! I'm Sarah. How are you today?
+            </div>
+            <div class="message user">
+              Hi Sarah! I'm doing well, thank you. How about you?
+            </div>
+            <div class="message ai">
+              I'm great! Shall we start our business meeting practice?
+            </div>
+          </div>
+          <div class="chat-input">
+            <input type="text" placeholder="Type your message...">
+            <button>
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-card">
+          <h3>Session Stats</h3>
+          <div class="stat-item">
+            <span class="stat-label">Speaking Time</span>
+            <span class="stat-value">5:23</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Fluency Score</span>
+            <span class="stat-value">85%</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Grammar Accuracy</span>
+            <span class="stat-value">92%</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Vocabulary Usage</span>
+            <span class="stat-value">78%</span>
+          </div>
+        </div>
+
+        <div class="topic-selector">
+          <h3>Practice Topics</h3>
+          <div class="topic-list">
+            <div class="topic-item active">Business Meeting</div>
+            <div class="topic-item">Job Interview</div>
+            <div class="topic-item">Small Talk</div>
+            <div class="topic-item">Presentation</div>
+            <div class="topic-item">Negotiation</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feedback-container">
+      <button class="feedback-btn positive">
+        <i class="fas fa-thumbs-up"></i> Helpful
+      </button>
+      <button class="feedback-btn negative">
+        <i class="fas fa-thumbs-down"></i> Not Helpful
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Get user media
+    async function setupCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        const videoElement = document.getElementById('localVideo');
+        videoElement.srcObject = stream;
+      } catch (error) {
+        console.error('Error accessing media devices:', error);
+      }
+    }
+
+    setupCamera();
+
+    // Handle control buttons
+    document.querySelectorAll('.control-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        this.classList.toggle('active');
+      });
+    });
+
+    // Handle topic selection
+    document.querySelectorAll('.topic-item').forEach(item => {
+      item.addEventListener('click', function() {
+        document.querySelector('.topic-item.active').classList.remove('active');
+        this.classList.add('active');
+      });
+    });
+
+    // Handle chat input
+    const chatInput = document.querySelector('.chat-input input');
+    const chatMessages = document.querySelector('.chat-messages');
+
+    document.querySelector('.chat-input button').addEventListener('click', sendMessage);
+    chatInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        sendMessage();
+      }
+    });
+
+    function sendMessage() {
+      const message = chatInput.value.trim();
+      if (message) {
+        const messageElement = document.createElement('div');
+        messageElement.className = 'message user';
+        messageElement.textContent = message;
+        chatMessages.appendChild(messageElement);
+        chatInput.value = '';
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+    }
+  </script>
+</body>
+</html>

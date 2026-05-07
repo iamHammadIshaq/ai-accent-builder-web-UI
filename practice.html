@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice | LinguaVerse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root {
+      --primary-color: #4A90E2;
+      --secondary-color: #2C3E50;
+      --success-color: #2ECC71;
+      --warning-color: #F1C40F;
+      --danger-color: #E74C3C;
+      --background-color: #F8FAFC;
+      --text-color: #2C3E50;
+      --light-text: #7F8C8D;
+      --border-radius: 12px;
+      --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--background-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 0;
+      display: flex;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      width: 250px;
+      height: 100vh;
+      background: white;
+      position: fixed;
+      left: 0;
+      top: 0;
+      box-shadow: var(--box-shadow);
+      padding: 20px;
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar.collapsed {
+      width: 70px;
+    }
+
+    .sidebar-header {
+      text-align: center;
+      padding: 20px 0;
+      border-bottom: 1px solid #E2E8F0;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-header h2 {
+      color: var(--primary-color);
+      margin: 0;
+      font-size: 1.5rem;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .sidebar.collapsed .sidebar-header h2 {
+      opacity: 0;
+      width: 0;
+    }
+
+    .toggle-sidebar {
+      background: none;
+      border: none;
+      color: var(--primary-color);
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 5px;
+      transition: all 0.3s ease;
+    }
+
+    .toggle-sidebar:hover {
+      color: #357ABD;
+      transform: scale(1.1);
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .nav-item {
+      margin-bottom: 10px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      padding: 12px 15px;
+      color: var(--text-color);
+      text-decoration: none;
+      border-radius: var(--border-radius);
+      transition: var(--transition);
+    }
+
+    .nav-link i {
+      margin-right: 10px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .nav-link span {
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .sidebar.collapsed .nav-link span {
+      opacity: 0;
+      width: 0;
+    }
+
+    .sidebar.collapsed .nav-link {
+      padding: 12px;
+      justify-content: center;
+    }
+
+    .sidebar.collapsed .nav-link i {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .nav-link:hover {
+      background: #F8FAFC;
+      color: var(--primary-color);
+    }
+
+    .nav-link.active {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    .nav-link.active:hover {
+      background: #357ABD;
+    }
+
+    /* Main Content Styles */
+    .main-content {
+      margin-left: 250px;
+      padding: 30px;
+      width: calc(100% - 250px);
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f6f9fc 0%, #f1f5f9 100%);
+      transition: all 0.3s ease;
+    }
+
+    .main-content.expanded {
+      margin-left: 70px;
+      width: calc(100% - 70px);
+    }
+
+    .practice-container {
+      padding: 100px 0;
+      min-height: 100vh;
+      background: var(--background-color);
+    }
+
+    .practice-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .practice-header h1 {
+      font-size: 2.5rem;
+      color: var(--secondary-color);
+      margin-bottom: 15px;
+    }
+
+    .practice-header p {
+      color: var(--light-text);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .practice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .practice-card {
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      padding: 20px;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .practice-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .practice-icon {
+      width: 60px;
+      height: 60px;
+      background: var(--primary-color);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .practice-icon i {
+      font-size: 1.8rem;
+      color: white;
+    }
+
+    .practice-card h3 {
+      color: var(--secondary-color);
+      margin-bottom: 10px;
+    }
+
+    .practice-card p {
+      color: var(--light-text);
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+    }
+
+    .practice-stats {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 15px;
+      border-top: 1px solid #E2E8F0;
+    }
+
+    .practice-stat {
+      text-align: center;
+    }
+
+    .practice-stat .number {
+      font-size: 1.2rem;
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    .practice-stat .label {
+      font-size: 0.8rem;
+      color: var(--light-text);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+    }
+
+    .modal-content {
+      position: relative;
+      background: white;
+      width: 90%;
+      max-width: 800px;
+      margin: 50px auto;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      padding: 30px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h2 {
+      color: var(--secondary-color);
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: var(--light-text);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .close-modal:hover {
+      color: var(--danger-color);
+    }
+
+    .practice-area {
+      background: #F8FAFC;
+      border-radius: var(--border-radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .chat-container {
+      height: 300px;
+      overflow-y: auto;
+      margin-bottom: 20px;
+      padding: 10px;
+    }
+
+    .chat-message {
+      display: flex;
+      margin-bottom: 15px;
+    }
+
+    .chat-message.user {
+      flex-direction: row-reverse;
+    }
+
+    .message-content {
+      max-width: 70%;
+      padding: 10px 15px;
+      border-radius: 15px;
+      margin: 0 10px;
+    }
+
+    .chat-message.ai .message-content {
+      background: white;
+      border: 1px solid #E2E8F0;
+    }
+
+    .chat-message.user .message-content {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    .message-input {
+      display: flex;
+      gap: 10px;
+    }
+
+    .message-input input {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #E2E8F0;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+    }
+
+    .message-input button {
+      padding: 10px 20px;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .message-input button:hover {
+      background: #357ABD;
+    }
+
+    .recording-controls {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .record-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .record-btn:hover {
+      background: #357ABD;
+      transform: scale(1.1);
+    }
+
+    .record-btn.recording {
+      background: var(--danger-color);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.1);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .feedback-container {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #E2E8F0;
+    }
+
+    .feedback-title {
+      color: var(--secondary-color);
+      margin-bottom: 15px;
+    }
+
+    .feedback-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .feedback-btn {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #E2E8F0;
+      border-radius: var(--border-radius);
+      background: white;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .feedback-btn:hover {
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+    }
+
+    .feedback-btn.active {
+      background: var(--primary-color);
+      border-color: var(--primary-color);
+      color: white;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-250px);
+      }
+
+      .sidebar.expanded {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+      }
+
+      .toggle-sidebar {
+        left: 20px;
+      }
+
+      .toggle-sidebar.expanded {
+        left: 270px;
+      }
+
+      .practice-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-content {
+        margin: 20px;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>AI ACCENT</h2>
+      <button class="toggle-sidebar" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+    <ul class="nav-menu">
+      <li class="nav-item">
+        <a href="dashboard.html" class="nav-link">
+          <i class="fas fa-home"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="lessons.html" class="nav-link">
+          <i class="fas fa-book"></i>
+          <span>Lessons</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="practice.html" class="nav-link active">
+          <i class="fas fa-microphone-alt"></i>
+          <span>Practice</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="progress.html" class="nav-link">
+          <i class="fas fa-chart-line"></i>
+          <span>Progress</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="settings.html" class="nav-link">
+          <i class="fas fa-cog"></i>
+          <span>Settings</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="index.html" class="nav-link">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Sign Out</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="practice-container">
+      <div class="practice-header">
+        <h1>Practice Modules</h1>
+        <p>Choose a practice module to improve your language skills</p>
+      </div>
+
+      <div class="practice-grid">
+        <div class="practice-card" onclick="openModal('conversation')">
+          <div class="practice-icon">
+            <i class="fas fa-comments"></i>
+          </div>
+          <h3>Conversation Practice</h3>
+          <p>Practice speaking with AI partners in natural conversations</p>
+          <div class="practice-stats">
+            <div class="practice-stat">
+              <div class="number">15</div>
+              <div class="label">Sessions</div>
+            </div>
+            <div class="practice-stat">
+              <div class="number">85%</div>
+              <div class="label">Accuracy</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="practice-card" onclick="openModal('pronunciation')">
+          <div class="practice-icon">
+            <i class="fas fa-microphone-alt"></i>
+          </div>
+          <h3>Pronunciation Training</h3>
+          <p>Improve your pronunciation with real-time feedback</p>
+          <div class="practice-stats">
+            <div class="practice-stat">
+              <div class="number">12</div>
+              <div class="label">Exercises</div>
+            </div>
+            <div class="practice-stat">
+              <div class="number">78%</div>
+              <div class="label">Accuracy</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="practice-card" onclick="openModal('speaking')">
+          <div class="practice-icon">
+            <i class="fas fa-volume-up"></i>
+          </div>
+          <h3>Speaking Exercises</h3>
+          <p>Develop fluency through structured speaking activities</p>
+          <div class="practice-stats">
+            <div class="practice-stat">
+              <div class="number">20</div>
+              <div class="label">Exercises</div>
+            </div>
+            <div class="practice-stat">
+              <div class="number">82%</div>
+              <div class="label">Accuracy</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="practice-card" onclick="openModal('shadowing')">
+          <div class="practice-icon">
+            <i class="fas fa-headphones"></i>
+          </div>
+          <h3>Shadowing Practice</h3>
+          <p>Improve pronunciation by repeating after native speakers</p>
+          <div class="practice-stats">
+            <div class="practice-stat">
+              <div class="number">18</div>
+              <div class="label">Exercises</div>
+            </div>
+            <div class="practice-stat">
+              <div class="number">80%</div>
+              <div class="label">Accuracy</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="practice-card" onclick="openModal('roleplay')">
+          <div class="practice-icon">
+            <i class="fas fa-theater-masks"></i>
+          </div>
+          <h3>Role-playing Scenarios</h3>
+          <p>Practice real-world conversations in various situations</p>
+          <div class="practice-stats">
+            <div class="practice-stat">
+              <div class="number">10</div>
+              <div class="label">Scenarios</div>
+            </div>
+            <div class="practice-stat">
+              <div class="number">75%</div>
+              <div class="label">Accuracy</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="practice-card" onclick="openModal('level')">
+          <div class="practice-icon">
+            <i class="fas fa-signal"></i>
+          </div>
+          <h3>Change Proficiency Level</h3>
+          <p>Adjust your learning level based on your progress</p>
+          <div class="practice-stats">
+            <div class="practice-stat">
+              <div class="number">B2</div>
+              <div class="label">Current Level</div>
+            </div>
+            <div class="practice-stat">
+              <div class="number">85%</div>
+              <div class="label">Progress</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conversation Practice Modal -->
+  <div id="conversationModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Conversation Practice</h2>
+        <button class="close-modal" onclick="closeModal('conversation')">&times;</button>
+      </div>
+      <div class="practice-area">
+        <div class="chat-container" id="chatContainer">
+          <div class="chat-message ai">
+            <div class="message-content">
+              Hello! I'm your AI conversation partner. How can I help you practice today?
+            </div>
+          </div>
+        </div>
+        <div class="message-input">
+          <input type="text" id="messageInput" placeholder="Type your message...">
+          <button onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+      <div class="feedback-container">
+        <h3 class="feedback-title">Was this conversation helpful?</h3>
+        <div class="feedback-buttons">
+          <button class="feedback-btn" onclick="giveFeedback('helpful')">Helpful</button>
+          <button class="feedback-btn" onclick="giveFeedback('neutral')">Neutral</button>
+          <button class="feedback-btn" onclick="giveFeedback('not-helpful')">Not Helpful</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pronunciation Training Modal -->
+  <div id="pronunciationModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Pronunciation Training</h2>
+        <button class="close-modal" onclick="closeModal('pronunciation')">&times;</button>
+      </div>
+      <div class="practice-area">
+        <div class="chat-container">
+          <div class="chat-message ai">
+            <div class="message-content">
+              Let's practice pronunciation. Click the record button and repeat after me: "The quick brown fox jumps over the lazy dog."
+            </div>
+          </div>
+        </div>
+        <div class="recording-controls">
+          <button class="record-btn" onclick="toggleRecording()">
+            <i class="fas fa-microphone"></i>
+          </button>
+        </div>
+      </div>
+      <div class="feedback-container">
+        <h3 class="feedback-title">How was your pronunciation?</h3>
+        <div class="feedback-buttons">
+          <button class="feedback-btn" onclick="giveFeedback('excellent')">Excellent</button>
+          <button class="feedback-btn" onclick="giveFeedback('good')">Good</button>
+          <button class="feedback-btn" onclick="giveFeedback('needs-work')">Needs Work</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Modal functionality
+    function openModal(type) {
+      document.getElementById(type + 'Modal').style.display = 'block';
+    }
+
+    function closeModal(type) {
+      document.getElementById(type + 'Modal').style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      if (event.target.classList.contains('modal')) {
+        event.target.style.display = 'none';
+      }
+    }
+
+    // Chat functionality
+    function sendMessage() {
+      const input = document.getElementById('messageInput');
+      const message = input.value.trim();
+      
+      if (message) {
+        const chatContainer = document.getElementById('chatContainer');
+        
+        // Add user message
+        const userMessage = document.createElement('div');
+        userMessage.className = 'chat-message user';
+        userMessage.innerHTML = `
+          <div class="message-content">
+            ${message}
+          </div>
+        `;
+        chatContainer.appendChild(userMessage);
+        
+        // Clear input
+        input.value = '';
+        
+        // Scroll to bottom
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        
+        // Simulate AI response
+        setTimeout(() => {
+          const aiMessage = document.createElement('div');
+          aiMessage.className = 'chat-message ai';
+          aiMessage.innerHTML = `
+            <div class="message-content">
+              That's a great point! Let's continue our conversation. What else would you like to discuss?
+            </div>
+          `;
+          chatContainer.appendChild(aiMessage);
+          chatContainer.scrollTop = chatContainer.scrollHeight;
+        }, 1000);
+      }
+    }
+
+    // Enter key to send message
+    document.getElementById('messageInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        sendMessage();
+      }
+    });
+
+    // Recording functionality
+    let isRecording = false;
+    function toggleRecording() {
+      const recordBtn = document.querySelector('.record-btn');
+      isRecording = !isRecording;
+      
+      if (isRecording) {
+        recordBtn.classList.add('recording');
+        recordBtn.innerHTML = '<i class="fas fa-stop"></i>';
+        // Start recording logic here
+      } else {
+        recordBtn.classList.remove('recording');
+        recordBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+        // Stop recording logic here
+      }
+    }
+
+    // Feedback functionality
+    function giveFeedback(type) {
+      const buttons = document.querySelectorAll('.feedback-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      // Handle feedback logic here
+      console.log('Feedback given:', type);
+    }
+
+    // Add hover effects to practice cards
+    document.querySelectorAll('.practice-card').forEach(card => {
+      card.addEventListener('mouseenter', () => {
+        card.style.transform = 'translateY(-10px)';
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'translateY(0)';
+      });
+    });
+
+    // Sidebar Toggle Functionality
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      const mainContent = document.querySelector('.main-content');
+      const toggleBtn = document.querySelector('.toggle-sidebar i');
+      
+      sidebar.classList.toggle('collapsed');
+      mainContent.classList.toggle('expanded');
+      
+      // Update toggle button icon
+      if (sidebar.classList.contains('collapsed')) {
+        toggleBtn.classList.remove('fa-bars');
+        toggleBtn.classList.add('fa-chevron-right');
+      } else {
+        toggleBtn.classList.remove('fa-chevron-right');
+        toggleBtn.classList.add('fa-bars');
+      }
+      
+      // Save sidebar state to localStorage
+      localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Check for saved sidebar state on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      const sidebar = document.querySelector('.sidebar');
+      const mainContent = document.querySelector('.main-content');
+      const toggleBtn = document.querySelector('.toggle-sidebar i');
+      
+      if (localStorage.getItem('sidebarCollapsed') === 'true') {
+        sidebar.classList.add('collapsed');
+        mainContent.classList.add('expanded');
+        toggleBtn.classList.remove('fa-bars');
+        toggleBtn.classList.add('fa-chevron-right');
+      }
+    });
+  </script>
+</body>
+</html>

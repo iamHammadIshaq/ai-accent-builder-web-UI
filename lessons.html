@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lessons | LinguaVerse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4A90E2;
+            --secondary-color: #2C3E50;
+            --success-color: #2ECC71;
+            --warning-color: #F1C40F;
+            --danger-color: #E74C3C;
+            --background-color: #F8FAFC;
+            --text-color: #2C3E50;
+            --light-text: #7F8C8D;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            width: 70px;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #E2E8F0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-header h2 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .sidebar-header h2 {
+            opacity: 0;
+            width: 0;
+        }
+
+        .toggle-sidebar {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-sidebar:hover {
+            color: #357ABD;
+            transform: scale(1.1);
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav-item {
+            margin-bottom: 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-link span {
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .nav-link span {
+            opacity: 0;
+            width: 0;
+        }
+
+        .sidebar.collapsed .nav-link {
+            padding: 12px;
+            justify-content: center;
+        }
+
+        .sidebar.collapsed .nav-link i {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .nav-link:hover {
+            background: #F8FAFC;
+            color: var(--primary-color);
+        }
+
+        .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .nav-link.active:hover {
+            background: #357ABD;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            width: calc(100% - 250px);
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f6f9fc 0%, #f1f5f9 100%);
+            transition: all 0.3s ease;
+        }
+
+        .main-content.expanded {
+            margin-left: 70px;
+            width: calc(100% - 70px);
+        }
+
+        .lessons-container {
+            padding: 30px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f6f9fc 0%, #f1f5f9 100%);
+        }
+
+        .lessons-header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .lessons-header h1 {
+            font-size: 2.5rem;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        .lessons-header p {
+            color: var(--light-text);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color) 0%, #357ABD 100%);
+        }
+
+        .course-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .course-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #357ABD 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-icon i {
+            font-size: 2rem;
+            color: white;
+            position: relative;
+            z-index: 1;
+        }
+
+        .course-card h3 {
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .course-card p {
+            color: var(--light-text);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .course-stats {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 20px;
+            border-top: 1px solid #E2E8F0;
+        }
+
+        .course-stat {
+            text-align: center;
+            position: relative;
+        }
+
+        .course-stat::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: -20px;
+            transform: translateY(-50%);
+            width: 1px;
+            height: 30px;
+            background: #E2E8F0;
+        }
+
+        .course-stat:last-child::after {
+            display: none;
+        }
+
+        .course-stat .number {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .course-stat .label {
+            font-size: 0.85rem;
+            color: var(--light-text);
+        }
+
+        .lesson-list {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .lesson-item {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #E2E8F0;
+            transition: var(--transition);
+        }
+
+        .lesson-item:last-child {
+            border-bottom: none;
+        }
+
+        .lesson-item:hover {
+            background: #F8FAFC;
+        }
+
+        .lesson-icon {
+            width: 50px;
+            height: 50px;
+            background: #F8FAFC;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+        }
+
+        .lesson-icon i {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .lesson-info {
+            flex: 1;
+        }
+
+        .lesson-info h4 {
+            margin: 0 0 5px 0;
+            color: var(--secondary-color);
+        }
+
+        .lesson-info p {
+            margin: 0;
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+
+        .lesson-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-badge.completed {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--success-color);
+        }
+
+        .status-badge.in-progress {
+            background: rgba(74, 144, 226, 0.1);
+            color: var(--primary-color);
+        }
+
+        .status-badge.locked {
+            background: rgba(127, 140, 141, 0.1);
+            color: var(--light-text);
+        }
+
+        .start-btn {
+            padding: 8px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .start-btn:hover {
+            background: #357ABD;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .lessons-container {
+                padding: 20px;
+            }
+
+            .lessons-header {
+                padding: 20px;
+            }
+
+            .lessons-header h1 {
+                font-size: 2rem;
+            }
+
+            .course-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .lesson-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .lesson-icon {
+                margin-right: 0;
+            }
+
+            .lesson-status {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        /* User Profile */
+        .user-profile {
+            position: fixed;
+            top: 20px;
+            right: 30px;
+            z-index: 1001;
+        }
+
+        .profile-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #357ABD 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--box-shadow);
+            position: relative;
+        }
+
+        .profile-icon i {
+            font-size: 1.2rem;
+        }
+
+        .profile-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            animation: pulse 2s infinite;
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 10px;
+            min-width: 200px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        .profile-dropdown-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: var(--transition);
+            border-radius: 8px;
+        }
+
+        .profile-dropdown-item:hover {
+            background: #F8FAFC;
+            color: var(--primary-color);
+        }
+
+        .profile-dropdown-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4);
+            }
+            70% {
+                transform: scale(1.1);
+                box-shadow: 0 0 0 10px rgba(231, 76, 60, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Add these styles to your existing CSS */
+        .nav-footer {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            padding: 0 20px;
+        }
+
+        .nav-footer .nav-link {
+            color: var(--danger-color);
+        }
+
+        .nav-footer .nav-link:hover {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger-color);
+        }
+
+        .sidebar.collapsed .nav-footer .nav-link span {
+            opacity: 0;
+            width: 0;
+        }
+
+        /* Add responsive styles */
+        @media (max-width: 768px) {
+            .user-profile {
+                top: 15px;
+                right: 20px;
+            }
+            
+            .profile-icon {
+                width: 35px;
+                height: 35px;
+            }
+            
+            .profile-icon i {
+                font-size: 1rem;
+            }
+            
+            .notification-badge {
+                width: 18px;
+                height: 18px;
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>AI ACCENT</h2>
+            <button class="toggle-sidebar" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="lessons.html" class="nav-link active">
+                    <i class="fas fa-book"></i>
+                    <span>Lessons</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="practice.html" class="nav-link">
+                    <i class="fas fa-microphone-alt"></i>
+                    <span>Practice</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="live-call.html" class="nav-link">
+                    <i class="fas fa-video"></i>
+                    <span>Live Call</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="progress.html" class="nav-link">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Progress</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="settings.html" class="nav-link">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </li>
+        </ul>
+        <div class="nav-footer">
+            <a href="index.html" class="nav-link sign-out">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Sign Out</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="lessons-container">
+            <div class="lessons-header">
+                <h1>Language Learning Courses</h1>
+                <p>Explore our comprehensive courses designed to help you master the language</p>
+            </div>
+
+            <div class="course-grid">
+                <div class="course-card">
+                    <div class="course-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3>Beginner's Guide</h3>
+                    <p>Start your language learning journey with fundamental concepts and basic vocabulary</p>
+                    <div class="course-stats">
+                        <div class="course-stat">
+                            <div class="number">12</div>
+                            <div class="label">Lessons</div>
+                        </div>
+                        <div class="course-stat">
+                            <div class="number">4h</div>
+                            <div class="label">Duration</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="course-card">
+                    <div class="course-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3>Conversation Skills</h3>
+                    <p>Master everyday conversations and improve your speaking confidence</p>
+                    <div class="course-stats">
+                        <div class="course-stat">
+                            <div class="number">15</div>
+                            <div class="label">Lessons</div>
+                        </div>
+                        <div class="course-stat">
+                            <div class="number">6h</div>
+                            <div class="label">Duration</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="course-card">
+                    <div class="course-icon">
+                        <i class="fas fa-microphone-alt"></i>
+                    </div>
+                    <h3>Pronunciation Mastery</h3>
+                    <p>Perfect your pronunciation with expert guidance and practice exercises</p>
+                    <div class="course-stats">
+                        <div class="course-stat">
+                            <div class="number">10</div>
+                            <div class="label">Lessons</div>
+                        </div>
+                        <div class="course-stat">
+                            <div class="number">3h</div>
+                            <div class="label">Duration</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lesson-list">
+                <h2>Current Course: Beginner's Guide</h2>
+                <div class="lesson-item">
+                    <div class="lesson-icon">
+                        <i class="fas fa-play"></i>
+                    </div>
+                    <div class="lesson-info">
+                        <h4>Introduction to Basic Vocabulary</h4>
+                        <p>Learn essential words and phrases for everyday communication</p>
+                    </div>
+                    <div class="lesson-status">
+                        <span class="status-badge completed">Completed</span>
+                        <button class="start-btn">Review</button>
+                    </div>
+                </div>
+
+                <div class="lesson-item">
+                    <div class="lesson-icon">
+                        <i class="fas fa-play"></i>
+                    </div>
+                    <div class="lesson-info">
+                        <h4>Basic Grammar Rules</h4>
+                        <p>Understanding fundamental grammar structures</p>
+                    </div>
+                    <div class="lesson-status">
+                        <span class="status-badge in-progress">In Progress</span>
+                        <button class="start-btn">Continue</button>
+                    </div>
+                </div>
+
+                <div class="lesson-item">
+                    <div class="lesson-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <div class="lesson-info">
+                        <h4>Simple Conversations</h4>
+                        <p>Practice basic dialogue and greetings</p>
+                    </div>
+                    <div class="lesson-status">
+                        <span class="status-badge locked">Locked</span>
+                        <button class="start-btn" disabled>Start</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile -->
+    <div class="user-profile">
+        <div class="profile-icon" onclick="toggleProfileDropdown()">
+            <i class="fas fa-user"></i>
+            <span class="notification-badge">3</span>
+        </div>
+        <div class="profile-dropdown" id="profileDropdown">
+            <a href="profile.html" class="profile-dropdown-item">
+                <i class="fas fa-user-circle"></i>
+                <span>My Profile</span>
+            </a>
+            <a href="settings.html" class="profile-dropdown-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+            <a href="notifications.html" class="profile-dropdown-item">
+                <i class="fas fa-bell"></i>
+                <span>Notifications</span>
+                <span class="notification-badge" style="margin-left: auto;">3</span>
+            </a>
+            <a href="index.html" class="profile-dropdown-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Sidebar Toggle Functionality
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const toggleBtn = document.querySelector('.toggle-sidebar i');
+            
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+            
+            // Update toggle button icon
+            if (sidebar.classList.contains('collapsed')) {
+                toggleBtn.classList.remove('fa-bars');
+                toggleBtn.classList.add('fa-chevron-right');
+            } else {
+                toggleBtn.classList.remove('fa-chevron-right');
+                toggleBtn.classList.add('fa-bars');
+            }
+            
+            // Save sidebar state to localStorage
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        }
+
+        // Check for saved sidebar state on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.querySelector('.sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const toggleBtn = document.querySelector('.toggle-sidebar i');
+            
+            if (localStorage.getItem('sidebarCollapsed') === 'true') {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+                toggleBtn.classList.remove('fa-bars');
+                toggleBtn.classList.add('fa-chevron-right');
+            }
+        });
+
+        // Add hover effects to course cards
+        document.querySelectorAll('.course-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-10px)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Add click animation to lesson items
+        document.querySelectorAll('.lesson-item').forEach(item => {
+            item.addEventListener('click', () => {
+                item.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    item.style.transform = 'scale(1)';
+                }, 150);
+            });
+        });
+
+        // Add this to your existing JavaScript
+        function toggleProfileDropdown() {
+            const dropdown = document.getElementById('profileDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('profileDropdown');
+            const profileIcon = document.querySelector('.profile-icon');
+            
+            if (!profileIcon.contains(event.target) && !dropdown.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
